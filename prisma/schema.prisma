@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+}
+
+model Room {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String
+  price       Float
+  maxGuests   Int
+  bedType     String
+  facilities  String   @default("")
+  isAvailable Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  images      RoomImage[]
+  bookings    Booking[]
+}
+
+model RoomImage {
+  id        String @id @default(cuid())
+  url       String
+  alt       String @default("")
+  roomId    String
+  room      Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
+}
+
+model Booking {
+  id              String    @id @default(cuid())
+  bookingId       String    @unique
+  checkIn         DateTime
+  checkOut        DateTime
+  guests          Int
+  roomType        String
+  specialRequests String?
+  name            String
+  email           String
+  phone           String
+  nationality     String    @default("")
+  status          String    @default("pending")
+  roomId          String?
+  customerId      String?
+  room            Room?     @relation(fields: [roomId], references: [id])
+  customer        Customer? @relation(fields: [customerId], references: [id])
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Customer {
+  id          String    @id @default(cuid())
+  name        String
+  email       String    @unique
+  phone       String    @default("")
+  nationality String    @default("")
+  createdAt   DateTime  @default(now())
+  bookings    Booking[]
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String   @default("")
+  subject   String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Gallery {
+  id        String   @id @default(cuid())
+  title     String
+  imageUrl  String
+  category  String
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
